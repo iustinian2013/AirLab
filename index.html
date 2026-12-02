@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirLab</title>
+<style>
+:root {
+  --bg: #ededed;
+  --card: #fff;
+  --black: #080808;
+  --muted: #777;
+  --border: #dedede;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--black);
+  font-family: Arial, sans-serif;
+}
+header {
+  background: white;
+  padding: 22px 20px;
+  border-bottom: 1px solid var(--border);
+}
+header h1 { margin: 0; font-size: 25px; }
+header p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+main {
+  max-width: 760px;
+  margin: auto;
+  padding: 18px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+h2 { font-size: 17px; margin: 0 0 15px; }
+.status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #999;
+}
+.dot.online { background: #159447; }
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 17px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  background: var(--black);
+  color: white;
+}
+button.secondary {
+  background: #e8e8e8;
+  color: #080808;
+}
+button:disabled { opacity: .4; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.info {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  font-size: 14px;
+}
+.info div:nth-child(odd) { color: var(--muted); }
+#log {
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  max-height: 190px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-size: 16px;
+  margin: 8px 0 12px;
+}
+.amount {
+  font-size: 29px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+.small { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AirLab</h1>
+  <p>SumUp Air · Bluetooth diagnostics</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Bluetooth</h2>
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="status">Not connected</span>
+    </div>
+    <div class="actions">
+      <button id="scan">Find Bluetooth device</button>
+      <button class="secondary" id="disconnect" disabled>Disconnect</button>
+    </div>
+    <p class="small" id="browserInfo"></p>
+  </section>
+
+  <section class="card">
+    <h2>Selected device</h2>
+    <div class="info">
+      <div>Name</div><div id="deviceName">—</div>
+      <div>Device ID</div><div id="deviceId">—</div>
+      <div>Connection</div><div id="connection">Disconnected</div>
+      <div>Device info</div><div id="deviceInfo">Not inspected</div>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="inspect" disabled>Inspect device</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Checkout preview</h2>
+    <p class="small">Local UI test only. No payment is sent.</p>
+    <label for="amount">Amount (RON)</label>
+    <input id="amount" type="number" min="0" step="0.01" value="10.00">
+    <div class="amount" id="preview">10.00 RON</div>
+    <button class="secondary" id="previewButton">Update preview</button>
+  </section>
+
+  <section class="card">
+    <h2>Activity log</h2>
+    <div id="log">AirLab started.</div>
+    <div class="actions">
+      <button class="secondary" id="clear">Clear log</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let device = null;
+let server = null;
+
+function log(message) {
+  const time = new Date().toLocaleTimeString();
+  $("log").textContent += `\n[${time}] ${message}`;
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function setStatus(message, connected = false) {
+  $("status").textContent = message;
+  $("dot").classList.toggle("online", connected);
+  $("connection").textContent = connected ? "Connected" : "Disconnected";
+  $("disconnect").disabled = !connected;
+  $("inspect").disabled = !device;
+}
+
+function showDevice(d) {
+  $("deviceName").textContent = d.name || "Unnamed device";
+  $("deviceId").textContent = d.id || "Unavailable";
+}
+
+function handleDisconnect() {
+  setStatus("Disconnected");
+  log("Device disconnected.");
+}
+
+$("browserInfo").textContent =
+  navigator.bluetooth
+    ? "Web Bluetooth is available in this browser."
+    : "Web Bluetooth is not available. Try a supported version of Chrome.";
+
+$("scan").addEventListener("click", async () => {
+  if (!navigator.bluetooth) {
+    log("ERROR: Web Bluetooth is unavailable.");
+    alert("This browser does not support Web Bluetooth.");
+    return;
+  }
+
+  try {
+    log("Opening Bluetooth device picker...");
+
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ["device_information"]
+    });
+
+    showDevice(device);
+    device.removeEventListener("gattserverdisconnected", handleDisconnect);
+    device.addEventListener("gattserverdisconnected", handleDisconnect);
+
+    log("Selected: " + (device.name || "Unnamed device"));
+    setStatus("Device selected");
+    $("inspect").disabled = false;
+
+    log("Connecting to GATT server...");
+    server = await device.gatt.connect();
+
+    setStatus("Connected", true);
+    log("GATT connection established.");
+
+  } catch (error) {
+    log("Bluetooth error: " + error.name + ": " + error.message);
+    setStatus("Connection failed");
+  }
+});
+
+$("disconnect").addEventListener("click", () => {
+  if (device?.gatt?.connected) {
+    device.gatt.disconnect();
+    log("Disconnect requested.");
+  }
+});
+
+$("inspect").addEventListener("click", async () => {
+  if (!server?.connected) {
+    log("No active GATT connection.");
+    return;
+  }
+
+  log("Inspecting standard Device Information service...");
+
+  try {
+    const service = await server.getPrimaryService("device_information");
+    const characteristics = [
+      ["manufacturer_name", "Manufacturer"],
+      ["model_number", "Model"],
+      ["firmware_revision", "Firmware"],
+      ["hardware_revision", "Hardware"]
+    ];
+
+    const results = [];
+
+    for (const [uuid, label] of characteristics) {
+      try {
+        const characteristic =
+          await service.getCharacteristic(uuid);
+        const value = await characteristic.readValue();
+        const decoded = new TextDecoder().decode(value);
+        results.push(label + ": " + decoded);
+        log(label + ": " + decoded);
+      } catch {
+        log(label + ": unavailable");
+      }
+    }
+
+    $("deviceInfo").textContent =
+      results.length ? results.join(" · ") : "No readable information";
+
+  } catch (error) {
+    $("deviceInfo").textContent = "Service unavailable";
+    log("Device Information service unavailable: " + error.message);
+  }
+});
+
+$("previewButton").addEventListener("click", () => {
+  const value = Number($("amount").value);
+  if (!Number.isFinite(value) || value < 0) {
+    alert("Enter a valid amount.");
+    return;
+  }
+  $("preview").textContent = value.toFixed(2) + " RON";
+  log("Checkout preview updated: " + value.toFixed(2) + " RON");
+});
+
+$("clear").addEventListener("click", () => {
+  $("log").textContent = "Log cleared.";
+});
+
+window.addEventListener("beforeunload", () => {
+  if (device?.gatt?.connected) device.gatt.disconnect();
+});
+</script>
+</body>
+</html>
