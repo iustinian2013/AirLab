@@ -4,613 +4,372 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AirLab — SumUp Air Diagnostics</title>
+<title>AirLab — SumUp Diagnostics</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:22px 14px 40px;background:#eee;color:#171717;font-family:Arial,Helvetica,sans-serif}
-main{max-width:720px;margin:auto}
-header{margin:8px 2px 22px}
-h1{font-size:30px;margin:0 0 5px;letter-spacing:-1px}
-.subtitle{color:#777;font-size:14px}
-.card{background:#fff;border:1px solid #e5e5e5;border-radius:17px;padding:19px;margin-bottom:15px}
-h2{font-size:17px;margin:0 0 16px}
-.status{display:flex;align-items:center;gap:8px;margin-bottom:16px;color:#666;font-size:14px}
-.dot{width:9px;height:9px;border-radius:50%;background:#aaa}
-.dot.connected{background:#19a66a}
-.buttons{display:flex;gap:9px;flex-wrap:wrap}
-button{border:0;border-radius:11px;background:#171717;color:white;padding:13px 17px;font-size:12px;font-weight:700;letter-spacing:.4px;cursor:pointer}
-button.secondary{background:#ededed;color:#171717}
-button:disabled{opacity:.4;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.info{min-width:0}
-.info small{display:block;color:#888;font-size:12px;margin-bottom:5px}
-.info strong{font-size:14px;overflow-wrap:anywhere}
-.note{font-size:12px;color:#888;line-height:1.6}
-.battery{display:flex;align-items:center;gap:12px}
-.battery-icon{width:42px;height:22px;border:2px solid #555;border-radius:5px;padding:3px;position:relative}
-.battery-icon:after{content:"";position:absolute;right:-5px;top:5px;width:3px;height:8px;background:#555;border-radius:0 2px 2px 0}
-.battery-fill{height:100%;width:0;background:#19a66a;border-radius:2px;transition:width .2s}
-.battery-number{font-size:19px!important}
-.data-row{padding:11px 0;border-bottom:1px solid #eee}
-.data-row:last-child{border-bottom:0}
-.data-name{font-size:13px;font-weight:700}
-.data-uuid{font:10px monospace;color:#999;margin-top:3px;overflow-wrap:anywhere}
-.data-value{font:12px/1.6 monospace;color:#444;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
-.data-meta{font-size:10px;color:#999;margin-top:5px}
-.service-heading{font-size:12px;font-weight:700;color:#777;margin:17px 0 5px;padding-top:12px;border-top:1px solid #eee}
-.data-actions{margin-top:7px;display:flex;gap:7px}
-.data-actions button{font-size:10px;padding:7px 10px}
-.result{background:#f5f5f5;border-radius:10px;padding:12px;margin-top:12px;font-size:12px}
-.empty{font-size:13px;color:#999;padding:12px 0}
-.log{background:#111;color:#ddd;border-radius:11px;padding:13px;font:11px/1.7 monospace;max-height:220px;overflow:auto;overflow-wrap:anywhere}
-.log .success{color:#69d69b}
-.log .error{color:#ff8585}
-hr{border:0;border-top:1px solid #eee;margin:17px 0}
-@media(max-width:420px){button{flex:1}}
+body{
+ margin:0;padding:22px 15px;
+ background:#f1f2f4;color:#171717;
+ font-family:Arial,sans-serif
+}
+main{max-width:620px;margin:auto}
+header{margin-bottom:22px}
+h1{font-size:27px;margin:0 0 5px}
+.subtitle{color:#777;font-size:13px}
+.card{
+ background:white;border-radius:15px;
+ padding:19px;margin-bottom:15px;
+ box-shadow:0 2px 9px #00000008
+}
+h2{font-size:16px;margin:0 0 16px}
+button{
+ border:0;border-radius:10px;padding:12px 17px;
+ background:#171717;color:white;font-weight:700;
+ cursor:pointer;font-size:13px
+}
+button.secondary{background:#e9e9e9;color:#171717}
+button:disabled{opacity:.45}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.field{
+ display:flex;justify-content:space-between;
+ gap:15px;padding:10px 0;
+ border-bottom:1px solid #eee;font-size:13px
+}
+.field:last-child{border:0}
+.field span{color:#777}
+.field strong{text-align:right;overflow-wrap:anywhere}
+.status{font-size:13px;color:#777;margin-top:12px}
+.service-title{
+ font-size:12px;font-weight:700;color:#777;
+ padding:14px 0 4px
+}
+.log{
+ font-size:12px;color:#777;
+ white-space:pre-wrap;line-height:1.6;
+ max-height:180px;overflow:auto
+}
+.small{font-size:12px;color:#888}
 </style>
 </head>
 <body>
 <main>
+
 <header>
-<h1>AirLab</h1>
-<div class="subtitle">SumUp Air · Bluetooth diagnostics</div>
+ <h1>AirLab</h1>
+ <div class="subtitle">SumUp Air · Bluetooth diagnostics</div>
 </header>
 
 <section class="card">
-<h2>Bluetooth connection</h2>
-<div class="status">
-<span class="dot" id="dot"></span>
-<span id="status">Disconnected</span>
-</div>
-<div class="buttons">
-<button id="connectBtn">CONNECT TO POS</button>
-<button class="secondary" id="disconnectBtn" disabled>DISCONNECT</button>
-</div>
-<p class="note" id="support"></p>
+ <h2>Bluetooth connection</h2>
+ <div class="field">
+  <span>Status</span>
+  <strong id="connection">Disconnected</strong>
+ </div>
+ <div class="actions" style="margin-top:15px">
+  <button id="connect">CONNECT TO POS</button>
+  <button id="disconnect" class="secondary" disabled>DISCONNECT</button>
+ </div>
+ <div class="status" id="bluetoothStatus">Checking Bluetooth support...</div>
 </section>
 
 <section class="card">
-<h2>Device information</h2>
-
-<div class="grid" id="deviceInfo">
-<div class="info"><small>Name</small><strong>—</strong></div>
-<div class="info"><small>Bluetooth ID</small><strong>—</strong></div>
-<div class="info"><small>GATT status</small><strong>Disconnected</strong></div>
-</div>
-
-<hr>
-
-<div class="info">
-<small>Battery level</small>
-<div class="battery">
-<div class="battery-icon"><div class="battery-fill" id="batteryFill"></div></div>
-<strong class="battery-number" id="batteryPercent">—</strong>
-</div>
-<div class="note" id="batteryStatus">Waiting for connection.</div>
-</div>
-
-<hr>
-
-<div id="gattData" class="empty">GATT information will appear here after connecting.</div>
-
-<div id="summary" class="result" style="display:none"></div>
-
-<div class="buttons" style="margin-top:14px">
-<button id="refreshBtn" disabled>REFRESH DATA</button>
-<button class="secondary" id="batteryBtn" disabled>REFRESH BATTERY</button>
-</div>
+ <h2>Device information</h2>
+ <div class="field"><span>Name</span><strong id="deviceName">—</strong></div>
+ <div class="field"><span>Bluetooth ID</span><strong id="deviceId">—</strong></div>
+ <div class="field"><span>GATT status</span><strong id="gattStatus">Disconnected</strong></div>
+ <div class="field"><span>Battery</span><strong id="battery">—</strong></div>
+ <div id="deviceFields"></div>
 </section>
 
 <section class="card">
-<h2>Activity log</h2>
-<div class="log" id="log"></div>
-<button class="secondary" onclick="clearLog()" style="margin-top:12px">CLEAR LOG</button>
+ <h2>Activity log</h2>
+ <div class="log" id="log">AirLab ready.</div>
 </section>
 
 <section class="card">
-<h2>About</h2>
-<p class="note">
-NO SDK · NO OFFICIAL APP · WEB BLUETOOTH<br>
-Standalone browser-based GATT diagnostics.
-</p>
+ <h2>About</h2>
+ <div class="small">AirLab · Browser-based Bluetooth diagnostics</div>
+ <div class="small" style="margin-top:7px">
+  Uses Web Bluetooth and the AirLab battery service.
+ </div>
 </section>
+
 </main>
 
 <script>
-let device=null;
-let server=null;
-let token=0;
-let discovering=false;
-let batteryCharacteristic=null;
-let batteryHandler=null;
-let notifications=[];
+const WORKER_URL =
+ "https://airlab0js.iustinian-teodor-04.workers.dev";
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const serviceNames={
-"1800":"Generic Access",
-"1801":"Generic Attribute",
-"180a":"Device Information",
-"180f":"Battery Service"
+let device = null;
+let server = null;
+let connected = false;
+
+const serviceNames = {
+ "1800":"Generic Access",
+ "1801":"Generic Attribute",
+ "180a":"Device Information",
+ "180f":"Battery Service"
 };
 
-const characteristicNames={
-"2a00":"Device Name",
-"2a01":"Appearance",
-"2a02":"Peripheral Privacy Flag",
-"2a03":"Reconnection Address",
-"2a04":"Peripheral Preferred Connection Parameters",
-"2a05":"Service Changed",
-"2a06":"Alert Level",
-"2a07":"TX Power Level",
-"2a08":"Date Time",
-"2a09":"Day of Week",
-"2a0a":"Day Date Time",
-"2a0d":"DST Offset",
-"2a0e":"Time Zone",
-"2a19":"Battery Level",
-"2a23":"System ID",
-"2a24":"Model Number String",
-"2a25":"Serial Number String",
-"2a26":"Firmware Revision String",
-"2a27":"Hardware Revision String",
-"2a28":"Software Revision String",
-"2a29":"Manufacturer Name String",
-"2a50":"PnP ID",
-"2ac9":"Resolvable Private Address Only"
+const characteristicNames = {
+ "2a00":"Device Name",
+ "2a01":"Appearance",
+ "2a05":"Service Changed",
+ "2a19":"Battery Level",
+ "2a24":"Model Number",
+ "2a26":"Firmware Revision",
+ "2a27":"Hardware Revision",
+ "2a28":"Software Revision",
+ "2a29":"Manufacturer",
+ "2ac9":"Resolvable Private Address Only"
 };
 
 function shortUUID(uuid){
-const match=uuid.toLowerCase().match(
-/0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb/
-);
-return match?match[1]:uuid.toLowerCase();
+ const match=uuid.toLowerCase().match(
+  /0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb/
+ );
+ return match ? match[1] : uuid.toLowerCase();
 }
 
-function serviceName(uuid){
-return serviceNames[shortUUID(uuid)]||"Unknown service";
+function log(message){
+ const box=$("log");
+ box.textContent += "\n"+message;
+ box.scrollTop=box.scrollHeight;
 }
 
-function characteristicName(uuid){
-return characteristicNames[shortUUID(uuid)]||"Unknown characteristic";
+function setConnection(value){
+ $("connection").textContent=value;
+ $("gattStatus").textContent=
+  value==="Connected"?"Connected":"Disconnected";
+ $("connect").disabled=value==="Connected";
+ $("disconnect").disabled=value!=="Connected";
 }
 
-function log(message,type=""){
-const line=document.createElement("div");
-line.className=type;
-line.textContent="["+new Date().toLocaleTimeString()+"] "+message;
-$("log").appendChild(line);
-$("log").scrollTop=$("log").scrollHeight;
+function clearDeviceInfo(){
+ $("deviceName").textContent="—";
+ $("deviceId").textContent="—";
+ $("battery").textContent="—";
+ $("deviceFields").innerHTML="";
 }
 
-function clearLog(){
-$("log").innerHTML="";
-log("Log cleared.");
+function addField(label,value){
+ const row=document.createElement("div");
+ row.className="field";
+
+ const name=document.createElement("span");
+ name.textContent=label;
+
+ const val=document.createElement("strong");
+ val.textContent=value;
+
+ row.append(name,val);
+ $("deviceFields").appendChild(row);
 }
 
-function setStatus(text,connected=false){
-$("status").textContent=text;
-$("dot").className=connected?"dot connected":"dot";
-$("connectBtn").disabled=connected;
-$("disconnectBtn").disabled=!connected;
-$("refreshBtn").disabled=!connected;
-$("batteryBtn").disabled=!connected;
+function decodeValue(value){
+ const bytes=new Uint8Array(
+  value.buffer,value.byteOffset,value.byteLength
+ );
+ return new TextDecoder().decode(bytes).replace(/\0/g,"").trim();
 }
 
-function decodeValue(data){
-const bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
-const hex=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join(" ").toUpperCase();
-let text="(binary data)";
-try{
-const decoded=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-if(decoded&&/^[\x20-\x7E\r\n\t]+$/.test(decoded))text=decoded;
-}catch(e){}
-return{bytes:Array.from(bytes),hex,text,length:bytes.length};
+function displayValue(id,value){
+ const bytes=new Uint8Array(
+  value.buffer,value.byteOffset,value.byteLength
+ );
+
+ if(id==="2a01" && bytes.length>=2){
+  return String(value.getUint16(0,true));
+ }
+
+ if(id==="2ac9" && bytes.length){
+  return String(bytes[0]);
+ }
+
+ if(id==="2a19" && bytes.length){
+  return bytes[0]<=100 ? bytes[0]+"%" : "Unavailable";
+ }
+
+ const text=decodeValue(value);
+
+ if(text && /^[\x20-\x7E]+$/.test(text)){
+  return text;
+ }
+
+ return "Unavailable";
 }
 
-function clearData(){
-if(batteryCharacteristic&&batteryHandler){
-try{
-batteryCharacteristic.removeEventListener("characteristicvaluechanged",batteryHandler);
-}catch(e){}
-}
-notifications.forEach(({characteristic,handler})=>{
-try{characteristic.removeEventListener("characteristicvaluechanged",handler)}catch(e){}
-});
-notifications=[];
-batteryCharacteristic=null;
-batteryHandler=null;
+/* SUMUP BATTERY API */
 
-$("deviceInfo").innerHTML=`
-<div class="info"><small>Name</small><strong>—</strong></div>
-<div class="info"><small>Bluetooth ID</small><strong>—</strong></div>
-<div class="info"><small>GATT status</small><strong>Disconnected</strong></div>`;
-$("batteryPercent").textContent="—";
-$("batteryFill").style.width="0%";
-$("batteryStatus").textContent="Waiting for connection.";
-$("gattData").innerHTML='<div class="empty">GATT information will appear here after connecting.</div>';
-$("summary").style.display="none";
-$("summary").textContent="";
-$("log").innerHTML="";
-}
+async function getBatteryStatus(){
+ $("battery").textContent="Checking...";
 
-function updateBattery(value,source="Read"){
-if(!Number.isInteger(value)||value<0||value>100){
-$("batteryPercent").textContent="Invalid";
-$("batteryStatus").textContent="Invalid Battery Level value.";
-return;
-}
-$("batteryPercent").textContent=value+"%";
-$("batteryFill").style.width=value+"%";
-$("batteryStatus").textContent=source+" · Battery Level characteristic (2A19)";
-}
+ try{
+  const response=await fetch(WORKER_URL,{
+   method:"GET",
+   cache:"no-store"
+  });
 
-function updateInfo(index,value){
-const el=$("deviceInfo").children[index]?.querySelector("strong");
-if(el)el.textContent=value;
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||"HTTP "+response.status);
+  }
+
+  const level=data.battery_level;
+
+  if(
+   level===null ||
+   level===undefined ||
+   !Number.isFinite(Number(level))
+  ){
+   $("battery").textContent="Unavailable";
+   log("SumUp API: battery percentage not returned.");
+   return;
+  }
+
+  $("battery").textContent=Number(level)+"%";
+  log("Battery: "+Number(level)+"%");
+
+ }catch(error){
+  $("battery").textContent="API unavailable";
+  log("Battery API error: "+error.message);
+ }
 }
 
-function addDataRow(parent,characteristic,decoded,connectionToken){
-const row=document.createElement("div");
-row.className="data-row";
+/* BLUETOOTH DISCOVERY */
 
-const name=document.createElement("div");
-name.className="data-name";
-name.textContent=characteristicName(characteristic.uuid);
-row.appendChild(name);
+async function discoverDevice(){
+ $("deviceFields").innerHTML="";
+ log("Discovering Bluetooth services...");
 
-const uuid=document.createElement("div");
-uuid.className="data-uuid";
-uuid.textContent=characteristic.uuid;
-row.appendChild(uuid);
+ const services=await server.getPrimaryServices();
 
-const p=characteristic.properties;
-const enabled=Object.entries(p).filter(([k,v])=>v).map(([k])=>k);
+ if(!services.length){
+  log("No primary services found.");
+  return;
+ }
 
-const meta=document.createElement("div");
-meta.className="data-meta";
-meta.textContent="Properties: "+(enabled.join(", ")||"Not reported");
-row.appendChild(meta);
+ for(const service of services){
+  const sid=shortUUID(service.uuid);
+  const serviceName=serviceNames[sid]||"Other service";
 
-const output=document.createElement("div");
-output.className="data-value";
-row.appendChild(output);
+  const heading=document.createElement("div");
+  heading.className="service-title";
+  heading.textContent=serviceName;
+  $("deviceFields").appendChild(heading);
 
-function showValue(result){
-if(result.error){
-output.textContent="Unable to read: "+result.error;
-return;
-}
-output.textContent=
-"Text: "+result.text+"\n"+
-"Hex: "+result.hex+"\n"+
-"Bytes: "+result.bytes.join(", ");
-}
+  log("Found: "+serviceName);
 
-showValue(decoded);
+  const characteristics=await service.getCharacteristics();
 
-if(p.read){
-const actions=document.createElement("div");
-actions.className="data-actions";
-const button=document.createElement("button");
-button.className="secondary";
-button.textContent="READ AGAIN";
-button.onclick=async()=>{
-if(connectionToken!==token||!server?.connected)return;
-try{
-output.textContent="Reading...";
-const result=decodeValue(await characteristic.readValue());
-if(connectionToken!==token)return;
-showValue(result);
-if(shortUUID(characteristic.uuid)==="2a19"&&result.bytes.length){
-updateBattery(result.bytes[0]);
-}
-log("Read: "+characteristic.uuid,"success");
-}catch(e){
-if(connectionToken!==token)return;
-showValue({error:e.message});
-log("Read failed: "+e.message,"error");
-}
-};
-actions.appendChild(button);
+  for(const characteristic of characteristics){
+   const cid=shortUUID(characteristic.uuid);
+   const name=characteristicNames[cid]||"Other characteristic";
 
-if(p.notify||p.indicate){
-const listen=document.createElement("button");
-listen.className="secondary";
-listen.textContent="LISTEN";
-listen.onclick=()=>listenTo(characteristic,output,connectionToken);
-actions.appendChild(listen);
-}
-row.appendChild(actions);
-}else if(p.notify||p.indicate){
-const actions=document.createElement("div");
-actions.className="data-actions";
-const listen=document.createElement("button");
-listen.className="secondary";
-listen.textContent="LISTEN";
-listen.onclick=()=>listenTo(characteristic,output,connectionToken);
-actions.appendChild(listen);
-row.appendChild(actions);
+   try{
+    const value=await characteristic.readValue();
+    const result=displayValue(cid,value);
+
+    // Device name is already displayed at the top.
+    if(cid!=="2a00"){
+     addField(name,result);
+    }
+
+    log(name+": "+result);
+
+   }catch(error){
+    if(cid!=="2a00"){
+     addField(name,"Unavailable");
+    }
+    log(name+": Unavailable");
+   }
+  }
+ }
 }
 
-parent.appendChild(row);
+/* CONNECT */
+
+async function connect(){
+ if(!navigator.bluetooth){
+  $("bluetoothStatus").textContent=
+   "Web Bluetooth is unavailable in this browser.";
+  return;
+ }
+
+ try{
+  log("Opening Bluetooth device picker...");
+
+  device=await navigator.bluetooth.requestDevice({
+   filters:[{namePrefix:"SumUp"}],
+   optionalServices:[
+    "battery_service",
+    "device_information",
+    "generic_access",
+    "generic_attribute"
+   ]
+  });
+
+  $("deviceName").textContent=device.name||"Unknown";
+  $("deviceId").textContent=device.id||"Unavailable";
+
+  device.addEventListener(
+   "gattserverdisconnected",
+   handleDisconnect
+  );
+
+  log("Connecting to "+device.name+"...");
+
+  server=await device.gatt.connect();
+  connected=true;
+
+  setConnection("Connected");
+  log("GATT connection successful.");
+
+  // Fetch battery status independently of Bluetooth GATT.
+  await getBatteryStatus();
+
+  // Discover and display readable GATT information.
+  await discoverDevice();
+
+ }catch(error){
+  log("Connection error: "+error.message);
+
+  if(!connected){
+   setConnection("Disconnected");
+  }
+ }
 }
 
-async function listenTo(characteristic,output,connectionToken){
-try{
-await characteristic.startNotifications();
-if(connectionToken!==token)return;
+/* DISCONNECT */
 
-const handler=event=>{
-if(connectionToken!==token)return;
-const result=decodeValue(event.target.value);
-output.textContent="Text: "+result.text+"\nHex: "+result.hex+"\nBytes: "+result.bytes.join(", ");
-if(shortUUID(characteristic.uuid)==="2a19"&&result.bytes.length){
-updateBattery(result.bytes[0],"Live update");
-}
-log("Notification received: "+characteristic.uuid);
-};
-characteristic.addEventListener("characteristicvaluechanged",handler);
-notifications.push({characteristic,handler});
-output.textContent="Listening for notifications...";
-log("Notifications enabled: "+characteristic.uuid,"success");
-}catch(e){
-if(connectionToken!==token)return;
-output.textContent="Notification error: "+e.message;
-log("Notification error: "+e.message,"error");
-}
+function handleDisconnect(){
+ connected=false;
+ server=null;
+
+ setConnection("Disconnected");
+ clearDeviceInfo();
+
+ log("Disconnected. Device information cleared.");
 }
 
-async function readBattery(connectionToken=token){
-if(!server?.connected||connectionToken!==token)return;
-
-$("batteryStatus").textContent="Looking for Battery Service...";
-
-try{
-const service=await server.getPrimaryService("battery_service");
-if(connectionToken!==token)return;
-
-const characteristic=await service.getCharacteristic("battery_level");
-if(connectionToken!==token)return;
-
-batteryCharacteristic=characteristic;
-
-if(characteristic.properties.read){
-const value=await characteristic.readValue();
-if(connectionToken!==token)return;
-if(value.byteLength<1)throw new Error("Empty Battery Level value.");
-
-updateBattery(value.getUint8(0));
-log("Battery read successfully.","success");
-}else{
-$("batteryStatus").textContent="Battery characteristic is not readable.";
-log("Battery Level does not support reads.","error");
+function disconnect(){
+ if(device && device.gatt && device.gatt.connected){
+  device.gatt.disconnect();
+ }else{
+  handleDisconnect();
+ }
 }
 
-if(characteristic.properties.notify||characteristic.properties.indicate){
-await characteristic.startNotifications();
-if(connectionToken!==token)return;
+$("connect").addEventListener("click",connect);
+$("disconnect").addEventListener("click",disconnect);
 
-batteryHandler=event=>{
-if(connectionToken!==token)return;
-const value=event.target.value;
-if(value.byteLength)updateBattery(value.getUint8(0),"Live update");
-};
-characteristic.addEventListener("characteristicvaluechanged",batteryHandler);
-log("Battery notifications enabled.","success");
-}
-}catch(e){
-if(connectionToken!==token)return;
-$("batteryPercent").textContent="N/A";
-$("batteryFill").style.width="0%";
-$("batteryStatus").textContent="Battery service unavailable: "+e.message;
-log("Battery unavailable: "+e.message,"error");
-}
-}
-
-async function discoverEverything(connectionToken=token){
-if(!server?.connected||connectionToken!==token||discovering)return;
-discovering=true;
-$("gattData").innerHTML="";
-
-let services;
-let characteristicCount=0;
-let readCount=0;
-let failedCount=0;
-
-try{
-log("Discovering GATT services...");
-services=await server.getPrimaryServices();
-if(connectionToken!==token)return;
-
-for(let i=0;i<services.length;i++){
-if(connectionToken!==token||!server?.connected)return;
-
-const service=services[i];
-const heading=document.createElement("div");
-heading.className="service-heading";
-heading.textContent=serviceName(service.uuid);
-$("gattData").appendChild(heading);
-
-const serviceUUID=document.createElement("div");
-serviceUUID.className="data-uuid";
-serviceUUID.textContent="Service UUID: "+service.uuid;
-$("gattData").appendChild(serviceUUID);
-
-let characteristics;
-try{
-characteristics=await service.getCharacteristics();
-}catch(e){
-const error=document.createElement("div");
-error.className="data-value";
-error.textContent="Could not list characteristics: "+e.message;
-$("gattData").appendChild(error);
-continue;
-}
-
-characteristicCount+=characteristics.length;
-
-for(const characteristic of characteristics){
-if(connectionToken!==token||!server?.connected)return;
-
-let decoded={error:"Characteristic is not readable"};
-
-if(characteristic.properties.read){
-try{
-decoded=decodeValue(await characteristic.readValue());
-if(connectionToken!==token)return;
-readCount++;
-if(shortUUID(characteristic.uuid)==="2a19"&&decoded.bytes.length){
-updateBattery(decoded.bytes[0]);
-}
-}catch(e){
-decoded={error:e.message};
-failedCount++;
-}
-}
-
-addDataRow($("gattData"),characteristic,decoded,connectionToken);
-}
-}
-
-if(!services.length){
-$("gattData").innerHTML='<div class="empty">No accessible services found.</div>';
-}
-
-$("summary").style.display="block";
-$("summary").textContent=
-services.length+" services · "+
-characteristicCount+" characteristics · "+
-readCount+" readable values · "+
-failedCount+" read errors";
-
-log("GATT discovery complete.","success");
-
-}catch(e){
-if(connectionToken===token){
-$("gattData").textContent="Discovery failed: "+e.message;
-log("Discovery error: "+e.message,"error");
-}
-}finally{
-if(connectionToken===token)discovering=false;
-}
-}
-
-async function connectDevice(){
-if(!navigator.bluetooth){
-log("Web Bluetooth unavailable.","error");
-return;
-}
-
-const connectionToken=++token;
-clearData();
-device=null;
-server=null;
-setStatus("Selecting device");
-
-try{
-log("Opening Bluetooth picker...");
-device=await navigator.bluetooth.requestDevice({
-filters:[{namePrefix:"SumUp"}],
-optionalServices:[
-"battery_service",
-"device_information",
-"generic_access",
-"generic_attribute"
-]
-});
-if(connectionToken!==token)return;
-
-const selected=device;
-$("deviceInfo").innerHTML="";
-$("deviceInfo").append(
-createInfo("Name",selected.name||"Unknown"),
-createInfo("Bluetooth ID",selected.id),
-createInfo("GATT status","Connecting")
-);
-
-device.addEventListener("gattserverdisconnected",()=>{
-if(connectionToken!==token)return;
-token++;
-server=null;
-device=null;
-discovering=false;
-setStatus("Disconnected");
-clearData();
-});
-
-setStatus("Connecting");
-log("Selected: "+(selected.name||"Unknown"));
-server=await selected.gatt.connect();
-if(connectionToken!==token)return;
-
-setStatus("Connected",true);
-updateInfo(2,"Connected");
-log("GATT connection established.","success");
-
-await readBattery(connectionToken);
-await discoverEverything(connectionToken);
-
-}catch(e){
-if(connectionToken!==token)return;
-log("Connection error: "+e.message,"error");
-if(device?.gatt?.connected){
-device.gatt.disconnect();
-}else{
-token++;
-server=null;
-device=null;
-setStatus("Disconnected");
-clearData();
-}
-}
-}
-
-function createInfo(label,value){
-const box=document.createElement("div");
-box.className="info";
-const small=document.createElement("small");
-small.textContent=label;
-const strong=document.createElement("strong");
-strong.textContent=value;
-box.append(small,strong);
-return box;
-}
-
-function disconnectDevice(){
-if(device?.gatt?.connected){
-log("Disconnecting...");
-device.gatt.disconnect();
-}else{
-token++;
-server=null;
-device=null;
-setStatus("Disconnected");
-clearData();
-}
-}
-
-async function refreshData(){
-if(!server?.connected||discovering)return;
-const connectionToken=token;
-$("gattData").innerHTML="";
-$("summary").style.display="none";
-$("batteryPercent").textContent="Checking...";
-$("batteryStatus").textContent="Refreshing battery...";
-await readBattery(connectionToken);
-await discoverEverything(connectionToken);
-}
-
-$("connectBtn").addEventListener("click",connectDevice);
-$("disconnectBtn").addEventListener("click",disconnectDevice);
-$("refreshBtn").addEventListener("click",refreshData);
-$("batteryBtn").addEventListener("click",()=>readBattery(token));
-
-$("support").textContent=navigator.bluetooth
-?"Web Bluetooth available. Only SumUp-prefixed devices are selectable."
-:"Web Bluetooth unavailable. Use a supported browser in a secure context.";
-
-log("AirLab initialized.");
+$("bluetoothStatus").textContent=
+ navigator.bluetooth
+ ? "Web Bluetooth available. SumUp devices only."
+ : "Web Bluetooth unavailable. Use a supported browser.";
 </script>
 </body>
 </html>
