@@ -9,9 +9,9 @@
 
 <style>
 :root {
-    --bg: #eeeeee;
+    --bg: #ededed;
     --card: #ffffff;
-    --black: #080808;
+    --black: #050505;
     --muted: #777777;
     --border: #dedede;
     --green: #16884b;
@@ -30,8 +30,8 @@ body {
 }
 
 header {
-    padding: 23px 20px;
     background: white;
+    padding: 23px 20px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -43,12 +43,12 @@ header h1 {
 
 header p {
     margin: 5px 0 0;
-    font-size: 13px;
     color: var(--muted);
+    font-size: 13px;
 }
 
 main {
-    max-width: 720px;
+    max-width: 760px;
     margin: auto;
     padding: 18px;
 }
@@ -63,7 +63,7 @@ main {
 
 h2 {
     font-size: 17px;
-    margin: 0 0 17px;
+    margin: 0 0 16px;
 }
 
 .status {
@@ -78,22 +78,18 @@ h2 {
     height: 10px;
     border-radius: 50%;
     background: #999;
+    flex-shrink: 0;
 }
 
-.dot.green {
-    background: var(--green);
-}
-
-.dot.red {
-    background: var(--red);
-}
+.dot.green { background: var(--green); }
+.dot.red { background: var(--red); }
 
 button {
-    border: none;
+    border: 0;
     border-radius: 12px;
     padding: 14px 18px;
-    font-weight: 750;
     font-size: 13px;
+    font-weight: 750;
     background: var(--black);
     color: white;
     cursor: pointer;
@@ -135,25 +131,36 @@ button:disabled {
 }
 
 #log {
-    max-height: 200px;
+    max-height: 220px;
     overflow-y: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     font: 12px/1.7 monospace;
 }
 
-input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    font-size: 16px;
+#services {
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
 }
 
-.amount {
-    font-size: 29px;
-    font-weight: 800;
-    margin: 14px 0;
+.service {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-top: 9px;
+}
+
+.service strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.characteristic {
+    margin: 7px 0 0 10px;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
 }
 
 .tag {
@@ -171,13 +178,13 @@ input {
 
 <header>
     <h1>AirLab</h1>
-    <p>SumUp Air · Reader diagnostics</p>
+    <p>SumUp Air · Bluetooth diagnostics</p>
 </header>
 
 <main>
 
 <section class="card">
-    <h2>Reader connection</h2>
+    <h2>Bluetooth connection</h2>
 
     <div class="status">
         <span class="dot" id="dot"></span>
@@ -185,62 +192,48 @@ input {
     </div>
 
     <div class="actions">
-        <button id="pair">CONNECT READER</button>
-        <button class="secondary" id="refresh">REFRESH</button>
+        <button id="connect">CONNECT TO POS</button>
+        <button class="secondary" id="disconnect" disabled>DISCONNECT</button>
     </div>
 
-    <p class="small" id="connectionInfo">
-        Waiting for Android SDK bridge.
-    </p>
+    <p class="small" id="browserInfo"></p>
 </section>
 
 <section class="card">
     <h2>Device information</h2>
 
     <div class="info">
-        <div class="key">Reader</div>
-        <div id="readerName">Unknown</div>
+        <div class="key">Name</div>
+        <div id="deviceName">—</div>
 
-        <div class="key">Reader type</div>
-        <div id="readerType">Unknown</div>
+        <div class="key">Bluetooth ID</div>
+        <div id="deviceId">—</div>
 
-        <div class="key">Serial number</div>
-        <div id="serial">—</div>
+        <div class="key">GATT status</div>
+        <div id="gattStatus">Disconnected</div>
 
-        <div class="key">Battery</div>
-        <div id="battery">—</div>
+        <div class="key">Device type</div>
+        <div id="deviceType">Unknown</div>
 
-        <div class="key">Connection</div>
-        <div id="connection">Disconnected</div>
+        <div class="key">Connection test</div>
+        <div id="connectionTest">Not started</div>
     </div>
 </section>
 
 <section class="card">
-    <h2>Merchant session</h2>
+    <h2>GATT services</h2>
 
-    <div class="status">
-        <span class="dot" id="merchantDot"></span>
-        <span id="merchantStatus">Checking login...</span>
-    </div>
+    <p class="small">
+        Services and characteristics exposed to this browser.
+    </p>
+
+    <div id="services">No services discovered.</div>
 
     <div class="actions">
-        <button class="secondary" id="login">OPEN LOGIN</button>
-        <button class="secondary" id="prepare">PREPARE READER</button>
+        <button class="secondary" id="inspect" disabled>
+            DISCOVER SERVICES
+        </button>
     </div>
-</section>
-
-<section class="card">
-    <h2>Checkout preview</h2>
-
-    <span class="tag">DEMO ONLY</span>
-    <p class="small">This is a visual preview, not a payment request.</p>
-
-    <p>Amount (RON)</p>
-    <input id="amount" type="number" min="0" step="0.01" value="10.00">
-
-    <div class="amount" id="preview">10.00 RON</div>
-
-    <button class="secondary" id="update">UPDATE PREVIEW</button>
 </section>
 
 <section class="card">
@@ -253,10 +246,28 @@ input {
     </div>
 </section>
 
+<section class="card">
+    <h2>About</h2>
+    <span class="tag">NO SDK</span>
+    <span class="tag">NO OFFICIAL APP</span>
+    <span class="tag">WEB BLUETOOTH</span>
+
+    <p class="small">
+        AirLab uses the browser's native Bluetooth API.
+        It does not use SumUp's SDK or merchant application.
+        Generic Bluetooth connectivity does not guarantee
+        compatibility with the reader's proprietary protocol.
+    </p>
+</section>
+
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
+
+let device = null;
+let server = null;
+let reconnecting = false;
 
 function log(message) {
     const time = new Date().toLocaleTimeString();
@@ -270,232 +281,237 @@ function log(message) {
 function setStatus(message, state = "") {
     $("status").textContent = message;
     $("dot").className = "dot " + state;
-    $("connection").textContent = message;
+    $("gattStatus").textContent = message;
 }
 
-function nativeBridge() {
-    return window.AirLabNative || null;
+function updateButtons(connected) {
+    $("connect").disabled = connected;
+    $("disconnect").disabled = !connected;
+    $("inspect").disabled = !connected;
 }
 
-function checkBridge() {
-    const bridge = nativeBridge();
+function onDisconnected() {
+    server = null;
 
-    if (!bridge) {
-        $("connectionInfo").textContent =
-            "Android SDK bridge unavailable. Open AirLab inside its Android WebView wrapper.";
+    setStatus("Disconnected", "red");
+    $("connectionTest").textContent = "Disconnected";
 
-        log("No native Android bridge detected.");
-        return false;
+    updateButtons(false);
+
+    log("GATT server disconnected.");
+}
+
+function showDevice(d) {
+    $("deviceName").textContent = d.name || "Unnamed device";
+    $("deviceId").textContent = d.id || "Unavailable";
+
+    $("deviceType").textContent =
+        d.name && d.name.toLowerCase().includes("sumup")
+            ? "SumUp-named device"
+            : "Unknown";
+}
+
+function checkBrowser() {
+    const supported = !!navigator.bluetooth;
+
+    if (!supported) {
+        $("browserInfo").textContent =
+            "Web Bluetooth is unavailable. Use Chrome on Android.";
+        $("connectionTest").textContent = "Unsupported";
+        return;
     }
 
-    $("connectionInfo").textContent =
-        "Android SDK bridge detected.";
+    if (!window.isSecureContext) {
+        $("browserInfo").textContent =
+            "HTTPS or localhost is required.";
+        return;
+    }
 
-    return true;
+    $("browserInfo").textContent =
+        "Web Bluetooth available. Only SumUp-prefixed devices are selectable.";
 }
 
-function refreshReader() {
-    const bridge = nativeBridge();
+async function connectDevice() {
+    if (!navigator.bluetooth) {
+        log("ERROR: Web Bluetooth unavailable.");
+        return;
+    }
 
-    if (!bridge) {
-        checkBridge();
+    if (!window.isSecureContext) {
+        log("ERROR: HTTPS or localhost required.");
         return;
     }
 
     try {
-        const connected = bridge.isCardReaderConnected();
+        log("Opening Bluetooth device picker...");
+        setStatus("Waiting for device selection");
 
-        if (connected) {
-            setStatus("Reader connected", "green");
-            log("SumUp SDK reports reader connected.");
-        } else {
-            setStatus("Reader disconnected");
-            log("No connected reader reported by SDK.");
+        // Browser picker only supports prefix/exact-name filtering.
+        const selected = await navigator.bluetooth.requestDevice({
+            filters: [
+                { namePrefix: "SumUp" }
+            ],
+            optionalServices: [
+                "device_information"
+            ]
+        });
+
+        if (!selected.name ||
+            !selected.name.toLowerCase().includes("sumup")) {
+            log("Device rejected: name does not contain SumUp.");
+            return;
         }
 
-        const details = JSON.parse(
-            bridge.getSavedCardReaderDetails()
+        device = selected;
+        showDevice(device);
+
+        device.removeEventListener(
+            "gattserverdisconnected",
+            onDisconnected
         );
 
-        if (details) {
-            $("readerName").textContent =
-                details.name || "SumUp reader";
+        device.addEventListener(
+            "gattserverdisconnected",
+            onDisconnected
+        );
 
-            $("readerType").textContent =
-                details.type || "Unknown";
+        log("Selected device: " + device.name);
+        log("Device ID: " + device.id);
 
-            $("serial").textContent =
-                details.serialNumber || "Unavailable";
+        setStatus("Connecting...");
+        $("connectionTest").textContent = "Connecting";
 
-            $("battery").textContent =
-                details.lastKnownBatteryPercentage != null
-                    ? details.lastKnownBatteryPercentage + "%"
-                    : "Unavailable";
+        log("Requesting GATT connection...");
+
+        server = await device.gatt.connect();
+
+        if (!server.connected) {
+            throw new Error("GATT connection was not established.");
         }
 
+        setStatus("Connected", "green");
+        $("connectionTest").textContent = "Passed";
+
+        updateButtons(true);
+
+        log("SUCCESS: GATT connection established.");
+        log("You can now discover available services.");
+
     } catch (error) {
-        log("Reader status error: " + error.message);
+        setStatus("Connection failed", "red");
+        $("connectionTest").textContent = "Failed";
+
+        updateButtons(false);
+
+        log("ERROR: " + error.name);
+        log("Details: " + error.message);
     }
 }
 
-$("pair").addEventListener("click", async () => {
-    const bridge = nativeBridge();
+async function disconnectDevice() {
+    if (device && device.gatt && device.gatt.connected) {
+        log("Disconnecting...");
 
-    if (!bridge) {
-        if (!navigator.bluetooth) {
-            log("Web Bluetooth is unavailable in this browser.");
-            alert("Web Bluetooth is unavailable.");
+        device.gatt.disconnect();
+    }
+}
+
+async function inspectServices() {
+    if (!server || !server.connected) {
+        log("ERROR: No active GATT connection.");
+        return;
+    }
+
+    try {
+        $("services").textContent = "Discovering...";
+        log("Discovering GATT services...");
+
+        const services = await server.getPrimaryServices();
+
+        if (!services.length) {
+            $("services").textContent = "No accessible services.";
+            log("No accessible services found.");
             return;
         }
 
-        try {
-            log("Opening Bluetooth picker. Showing SumUp devices only.");
+        $("services").innerHTML = "";
 
-            const device = await navigator.bluetooth.requestDevice({
-                filters: [
-                    { namePrefix: "SumUp" }
-                ],
-                optionalServices: ["device_information"]
-            });
+        log("Found " + services.length + " service(s).");
 
-            $("readerName").textContent =
-                device.name || "SumUp device";
+        for (const service of services) {
+            const container = document.createElement("div");
+            container.className = "service";
 
-            $("readerType").textContent = "Bluetooth device";
-            log("Selected SumUp device: " + device.name);
+            const title = document.createElement("strong");
+            title.textContent = "Service: " + service.uuid;
 
-            setStatus("Selected, connecting...");
+            container.appendChild(title);
 
-            device.addEventListener(
-                "gattserverdisconnected",
-                () => {
-                    setStatus("Disconnected", "red");
-                    log("Bluetooth device disconnected.");
+            try {
+                const characteristics =
+                    await service.getCharacteristics();
+
+                log(
+                    service.uuid + ": " +
+                    characteristics.length +
+                    " characteristic(s)"
+                );
+
+                for (const characteristic of characteristics) {
+                    const item = document.createElement("div");
+                    item.className = "characteristic";
+
+                    const properties = [];
+
+                    if (characteristic.properties.read)
+                        properties.push("Read");
+
+                    if (characteristic.properties.write)
+                        properties.push("Write");
+
+                    if (characteristic.properties.writeWithoutResponse)
+                        properties.push("Write without response");
+
+                    if (characteristic.properties.notify)
+                        properties.push("Notify");
+
+                    if (characteristic.properties.indicate)
+                        properties.push("Indicate");
+
+                    item.textContent =
+                        characteristic.uuid +
+                        " [" + (properties.join(", ") || "No listed properties") + "]";
+
+                    container.appendChild(item);
                 }
-            );
 
-            await device.gatt.connect();
+            } catch (error) {
+                log("Could not inspect characteristics: " + error.message);
+            }
 
-            setStatus("Bluetooth connected", "green");
-            $("connection").textContent = "Generic GATT connection";
-
-            log("Generic Bluetooth GATT connection successful.");
-            log("This is not an official SumUp SDK pairing.");
-
-        } catch (error) {
-            setStatus("Connection failed", "red");
-            log("Bluetooth error: " + error.name + ": " + error.message);
+            $("services").appendChild(container);
         }
 
-        return;
-    }
-
-    try {
-        if (!bridge.isLoggedIn()) {
-            log("Merchant is not logged in.");
-            bridge.openLogin();
-            return;
-        }
-
-        log("Opening official SumUp reader pairing page...");
-        setStatus("Opening reader settings");
-
-        bridge.openCardReaderPage();
+        log("Service discovery completed.");
 
     } catch (error) {
-        log("Pairing error: " + error.message);
+        $("services").textContent = "Discovery failed.";
+
+        log("SERVICE ERROR: " + error.name);
+        log(error.message);
     }
-});
+}
 
-$("login").addEventListener("click", () => {
-    const bridge = nativeBridge();
-
-    if (!bridge) {
-        log("Android bridge unavailable.");
-        return;
-    }
-
-    try {
-        bridge.openLogin();
-        log("Opening SumUp merchant login.");
-    } catch (error) {
-        log("Login error: " + error.message);
-    }
-});
-
-$("refresh").addEventListener("click", refreshReader);
-
-$("prepare").addEventListener("click", () => {
-    const bridge = nativeBridge();
-
-    if (!bridge) {
-        log("Android bridge unavailable.");
-        return;
-    }
-
-    try {
-        if (!bridge.isLoggedIn()) {
-            log("Login required before preparing reader.");
-            return;
-        }
-
-        if (!bridge.isCardReaderConnected()) {
-            log("No paired reader connected. Opening reader settings.");
-            bridge.openCardReaderPage();
-            return;
-        }
-
-        bridge.prepareForCheckout();
-        log("Requested SumUp SDK reader preparation.");
-
-    } catch (error) {
-        log("Preparation error: " + error.message);
-    }
-});
-
-$("update").addEventListener("click", () => {
-    const amount = Number($("amount").value);
-
-    if (!Number.isFinite(amount) || amount < 0) {
-        alert("Enter a valid amount.");
-        return;
-    }
-
-    $("preview").textContent = amount.toFixed(2) + " RON";
-    log("Checkout preview updated.");
-});
+$("connect").addEventListener("click", connectDevice);
+$("disconnect").addEventListener("click", disconnectDevice);
+$("inspect").addEventListener("click", inspectServices);
 
 $("clear").addEventListener("click", () => {
     $("log").textContent = "Log cleared.";
 });
 
-function refreshMerchant() {
-    const bridge = nativeBridge();
+checkBrowser();
 
-    if (!bridge) {
-        $("merchantStatus").textContent =
-            "Android bridge unavailable";
-        return;
-    }
-
-    try {
-        const loggedIn = bridge.isLoggedIn();
-
-        $("merchantStatus").textContent =
-            loggedIn ? "Merchant logged in" : "Not logged in";
-
-        $("merchantDot").className =
-            "dot " + (loggedIn ? "green" : "");
-
-    } catch (error) {
-        $("merchantStatus").textContent = "Status unavailable";
-        log("Merchant status error: " + error.message);
-    }
-}
-
-checkBridge();
-refreshMerchant();
-refreshReader();
 </script>
 
 </body>
