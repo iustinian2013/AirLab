@@ -4,290 +4,450 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eeeeee">
 <title>AirLab</title>
+
 <style>
 :root {
-  --bg: #ededed;
-  --card: #fff;
-  --black: #080808;
-  --muted: #777;
-  --border: #dedede;
+    --bg: #eeeeee;
+    --card: #ffffff;
+    --black: #080808;
+    --muted: #777777;
+    --border: #dedede;
+    --green: #16884b;
+    --red: #c73535;
 }
-* { box-sizing: border-box; }
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--black);
-  font-family: Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--black);
+    font-family: Arial, sans-serif;
 }
+
 header {
-  background: white;
-  padding: 22px 20px;
-  border-bottom: 1px solid var(--border);
+    padding: 23px 20px;
+    background: white;
+    border-bottom: 1px solid var(--border);
 }
-header h1 { margin: 0; font-size: 25px; }
-header p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+header p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
 main {
-  max-width: 760px;
-  margin: auto;
-  padding: 18px;
+    max-width: 720px;
+    margin: auto;
+    padding: 18px;
 }
+
 .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  padding: 18px;
-  margin-bottom: 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 19px;
+    margin-bottom: 15px;
 }
-h2 { font-size: 17px; margin: 0 0 15px; }
+
+h2 {
+    font-size: 17px;
+    margin: 0 0 17px;
+}
+
 .status {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 14px;
-  color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
 }
+
 .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #999;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #999;
 }
-.dot.online { background: #159447; }
+
+.dot.green { background: var(--green); }
+.dot.red { background: var(--red); }
+
 button {
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 17px;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  background: var(--black);
-  color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-weight: 750;
+    font-size: 13px;
+    background: var(--black);
+    color: white;
+    cursor: pointer;
 }
+
 button.secondary {
-  background: #e8e8e8;
-  color: #080808;
+    background: #e9e9e9;
+    color: black;
 }
-button:disabled { opacity: .4; cursor: default; }
-.actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+
+button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 17px;
+}
+
 .info {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 10px;
-  font-size: 14px;
+    display: grid;
+    grid-template-columns: 125px 1fr;
+    gap: 13px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
 }
-.info div:nth-child(odd) { color: var(--muted); }
+
+.key {
+    color: var(--muted);
+}
+
+.small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
 #log {
-  font-family: monospace;
-  font-size: 12px;
-  line-height: 1.7;
-  max-height: 190px;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+    max-height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 12px/1.7 monospace;
 }
+
 input {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  font-size: 16px;
-  margin: 8px 0 12px;
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-size: 16px;
 }
+
 .amount {
-  font-size: 29px;
-  font-weight: 700;
-  margin: 12px 0;
+    font-size: 29px;
+    font-weight: 800;
+    margin: 14px 0;
 }
-.small { color: var(--muted); font-size: 12px; }
+
+.tag {
+    display: inline-block;
+    background: #eeeeee;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1>AirLab</h1>
-  <p>SumUp Air · Bluetooth diagnostics</p>
+    <h1>AirLab</h1>
+    <p>SumUp Air · Reader diagnostics</p>
 </header>
 
 <main>
-  <section class="card">
-    <h2>Bluetooth</h2>
+
+<section class="card">
+    <h2>Reader connection</h2>
+
     <div class="status">
-      <span class="dot" id="dot"></span>
-      <span id="status">Not connected</span>
+        <span class="dot" id="dot"></span>
+        <span id="status">Not connected</span>
     </div>
-    <div class="actions">
-      <button id="scan">Find Bluetooth device</button>
-      <button class="secondary" id="disconnect" disabled>Disconnect</button>
-    </div>
-    <p class="small" id="browserInfo"></p>
-  </section>
 
-  <section class="card">
-    <h2>Selected device</h2>
+    <div class="actions">
+        <button id="pair">CONNECT READER</button>
+        <button class="secondary" id="refresh">REFRESH</button>
+    </div>
+
+    <p class="small" id="connectionInfo">
+        Waiting for Android SDK bridge.
+    </p>
+</section>
+
+<section class="card">
+    <h2>Reader information</h2>
+
     <div class="info">
-      <div>Name</div><div id="deviceName">—</div>
-      <div>Device ID</div><div id="deviceId">—</div>
-      <div>Connection</div><div id="connection">Disconnected</div>
-      <div>Device info</div><div id="deviceInfo">Not inspected</div>
-    </div>
-    <div class="actions">
-      <button class="secondary" id="inspect" disabled>Inspect device</button>
-    </div>
-  </section>
+        <div class="key">Reader</div>
+        <div id="readerName">Unknown</div>
 
-  <section class="card">
+        <div class="key">Reader type</div>
+        <div id="readerType">Unknown</div>
+
+        <div class="key">Serial number</div>
+        <div id="serial">—</div>
+
+        <div class="key">Battery</div>
+        <div id="battery">—</div>
+
+        <div class="key">Connection</div>
+        <div id="connection">Disconnected</div>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Merchant session</h2>
+
+    <div class="status">
+        <span class="dot" id="merchantDot"></span>
+        <span id="merchantStatus">Checking login...</span>
+    </div>
+
+    <div class="actions">
+        <button class="secondary" id="login">OPEN LOGIN</button>
+        <button class="secondary" id="prepare">PREPARE READER</button>
+    </div>
+</section>
+
+<section class="card">
     <h2>Checkout preview</h2>
-    <p class="small">Local UI test only. No payment is sent.</p>
-    <label for="amount">Amount (RON)</label>
-    <input id="amount" type="number" min="0" step="0.01" value="10.00">
-    <div class="amount" id="preview">10.00 RON</div>
-    <button class="secondary" id="previewButton">Update preview</button>
-  </section>
 
-  <section class="card">
+    <span class="tag">DEMO ONLY</span>
+    <p class="small">This is a visual preview, not a payment request.</p>
+
+    <p>Amount (RON)</p>
+    <input id="amount" type="number" min="0" step="0.01" value="10.00">
+
+    <div class="amount" id="preview">10.00 RON</div>
+
+    <button class="secondary" id="update">UPDATE PREVIEW</button>
+</section>
+
+<section class="card">
     <h2>Activity log</h2>
-    <div id="log">AirLab started.</div>
+
+    <div id="log">AirLab initialized.</div>
+
     <div class="actions">
-      <button class="secondary" id="clear">Clear log</button>
+        <button class="secondary" id="clear">CLEAR LOG</button>
     </div>
-  </section>
+</section>
+
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
-let device = null;
-let server = null;
-
 function log(message) {
-  const time = new Date().toLocaleTimeString();
-  $("log").textContent += `\n[${time}] ${message}`;
-  $("log").scrollTop = $("log").scrollHeight;
+    const time = new Date().toLocaleTimeString();
+    $("log").textContent +=
+        `\n[${time}] ${message}`;
+
+    $("log").scrollTop = $("log").scrollHeight;
 }
 
-function setStatus(message, connected = false) {
-  $("status").textContent = message;
-  $("dot").classList.toggle("online", connected);
-  $("connection").textContent = connected ? "Connected" : "Disconnected";
-  $("disconnect").disabled = !connected;
-  $("inspect").disabled = !device;
+function setStatus(message, state = "") {
+    $("status").textContent = message;
+    $("dot").className = "dot " + state;
+    $("connection").textContent = message;
 }
 
-function showDevice(d) {
-  $("deviceName").textContent = d.name || "Unnamed device";
-  $("deviceId").textContent = d.id || "Unavailable";
+function nativeBridge() {
+    return window.AirLabNative || null;
 }
 
-function handleDisconnect() {
-  setStatus("Disconnected");
-  log("Device disconnected.");
-}
+function checkBridge() {
+    const bridge = nativeBridge();
 
-$("browserInfo").textContent =
-  navigator.bluetooth
-    ? "Web Bluetooth is available in this browser."
-    : "Web Bluetooth is not available. Try a supported version of Chrome.";
-
-$("scan").addEventListener("click", async () => {
-  if (!navigator.bluetooth) {
-    log("ERROR: Web Bluetooth is unavailable.");
-    alert("This browser does not support Web Bluetooth.");
-    return;
-  }
-
-  try {
-    log("Opening Bluetooth device picker...");
-
-    device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: ["device_information"]
-    });
-
-    showDevice(device);
-    device.removeEventListener("gattserverdisconnected", handleDisconnect);
-    device.addEventListener("gattserverdisconnected", handleDisconnect);
-
-    log("Selected: " + (device.name || "Unnamed device"));
-    setStatus("Device selected");
-    $("inspect").disabled = false;
-
-    log("Connecting to GATT server...");
-    server = await device.gatt.connect();
-
-    setStatus("Connected", true);
-    log("GATT connection established.");
-
-  } catch (error) {
-    log("Bluetooth error: " + error.name + ": " + error.message);
-    setStatus("Connection failed");
-  }
-});
-
-$("disconnect").addEventListener("click", () => {
-  if (device?.gatt?.connected) {
-    device.gatt.disconnect();
-    log("Disconnect requested.");
-  }
-});
-
-$("inspect").addEventListener("click", async () => {
-  if (!server?.connected) {
-    log("No active GATT connection.");
-    return;
-  }
-
-  log("Inspecting standard Device Information service...");
-
-  try {
-    const service = await server.getPrimaryService("device_information");
-    const characteristics = [
-      ["manufacturer_name", "Manufacturer"],
-      ["model_number", "Model"],
-      ["firmware_revision", "Firmware"],
-      ["hardware_revision", "Hardware"]
-    ];
-
-    const results = [];
-
-    for (const [uuid, label] of characteristics) {
-      try {
-        const characteristic =
-          await service.getCharacteristic(uuid);
-        const value = await characteristic.readValue();
-        const decoded = new TextDecoder().decode(value);
-        results.push(label + ": " + decoded);
-        log(label + ": " + decoded);
-      } catch {
-        log(label + ": unavailable");
-      }
+    if (!bridge) {
+        $("connectionInfo").textContent =
+            "Android SDK bridge unavailable. Open AirLab inside its Android WebView wrapper.";
+        log("No native Android bridge detected.");
+        return false;
     }
 
-    $("deviceInfo").textContent =
-      results.length ? results.join(" · ") : "No readable information";
+    $("connectionInfo").textContent =
+        "Android SDK bridge detected.";
 
-  } catch (error) {
-    $("deviceInfo").textContent = "Service unavailable";
-    log("Device Information service unavailable: " + error.message);
-  }
+    return true;
+}
+
+function refreshReader() {
+    const bridge = nativeBridge();
+
+    if (!bridge) {
+        checkBridge();
+        return;
+    }
+
+    try {
+        const connected = bridge.isCardReaderConnected();
+
+        if (connected) {
+            setStatus("Reader connected", "green");
+            log("SumUp SDK reports reader connected.");
+        } else {
+            setStatus("Reader disconnected");
+            log("No connected reader reported by SDK.");
+        }
+
+        const details = JSON.parse(
+            bridge.getSavedCardReaderDetails()
+        );
+
+        if (details) {
+            $("readerName").textContent =
+                details.name || "SumUp reader";
+
+            $("readerType").textContent =
+                details.type || "Unknown";
+
+            $("serial").textContent =
+                details.serialNumber || "Unavailable";
+
+            $("battery").textContent =
+                details.lastKnownBatteryPercentage != null
+                    ? details.lastKnownBatteryPercentage + "%"
+                    : "Unavailable";
+        }
+
+    } catch (error) {
+        log("Reader status error: " + error.message);
+    }
+}
+
+$("pair").addEventListener("click", () => {
+    const bridge = nativeBridge();
+
+    if (!bridge) {
+        log("Cannot open reader pairing: Android bridge missing.");
+        alert("Open AirLab inside the Android application.");
+        return;
+    }
+
+    try {
+        if (!bridge.isLoggedIn()) {
+            log("Merchant is not logged in.");
+            bridge.openLogin();
+            return;
+        }
+
+        log("Opening official SumUp reader pairing page...");
+        setStatus("Opening reader settings");
+
+        bridge.openCardReaderPage();
+
+    } catch (error) {
+        log("Pairing error: " + error.message);
+    }
 });
 
-$("previewButton").addEventListener("click", () => {
-  const value = Number($("amount").value);
-  if (!Number.isFinite(value) || value < 0) {
-    alert("Enter a valid amount.");
-    return;
-  }
-  $("preview").textContent = value.toFixed(2) + " RON";
-  log("Checkout preview updated: " + value.toFixed(2) + " RON");
+$("login").addEventListener("click", () => {
+    const bridge = nativeBridge();
+
+    if (!bridge) {
+        log("Android bridge unavailable.");
+        return;
+    }
+
+    try {
+        bridge.openLogin();
+        log("Opening SumUp merchant login.");
+    } catch (error) {
+        log("Login error: " + error.message);
+    }
+});
+
+$("refresh").addEventListener("click", refreshReader);
+
+$("prepare").addEventListener("click", () => {
+    const bridge = nativeBridge();
+
+    if (!bridge) {
+        log("Android bridge unavailable.");
+        return;
+    }
+
+    try {
+        if (!bridge.isLoggedIn()) {
+            log("Login required before preparing reader.");
+            return;
+        }
+
+        if (!bridge.isCardReaderConnected()) {
+            log("No paired reader connected. Open reader settings first.");
+            bridge.openCardReaderPage();
+            return;
+        }
+
+        bridge.prepareForCheckout();
+        log("Requested SumUp SDK reader preparation.");
+
+    } catch (error) {
+        log("Preparation error: " + error.message);
+    }
+});
+
+$("update").addEventListener("click", () => {
+    const amount = Number($("amount").value);
+
+    if (!Number.isFinite(amount) || amount < 0) {
+        alert("Enter a valid amount.");
+        return;
+    }
+
+    $("preview").textContent = amount.toFixed(2) + " RON";
+    log("Checkout preview updated.");
 });
 
 $("clear").addEventListener("click", () => {
-  $("log").textContent = "Log cleared.";
+    $("log").textContent = "Log cleared.";
 });
 
-window.addEventListener("beforeunload", () => {
-  if (device?.gatt?.connected) device.gatt.disconnect();
-});
+function refreshMerchant() {
+    const bridge = nativeBridge();
+
+    if (!bridge) {
+        $("merchantStatus").textContent =
+            "Android bridge unavailable";
+        return;
+    }
+
+    try {
+        const loggedIn = bridge.isLoggedIn();
+
+        $("merchantStatus").textContent =
+            loggedIn ? "Merchant logged in" : "Not logged in";
+
+        $("merchantDot").className =
+            "dot " + (loggedIn ? "green" : "");
+
+    } catch (error) {
+        $("merchantStatus").textContent = "Status unavailable";
+        log("Merchant status error: " + error.message);
+    }
+}
+
+checkBridge();
+refreshMerchant();
+refreshReader();
 </script>
+
 </body>
 </html>
