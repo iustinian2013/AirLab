@@ -80,8 +80,13 @@ h2 {
     background: #999;
 }
 
-.dot.green { background: var(--green); }
-.dot.red { background: var(--red); }
+.dot.green {
+    background: var(--green);
+}
+
+.dot.red {
+    background: var(--red);
+}
 
 button {
     border: none;
@@ -159,7 +164,6 @@ input {
     font-size: 11px;
     font-weight: bold;
 }
-
 </style>
 </head>
 
@@ -191,7 +195,7 @@ input {
 </section>
 
 <section class="card">
-    <h2>Reader information</h2>
+    <h2>Device information</h2>
 
     <div class="info">
         <div class="key">Reader</div>
@@ -256,6 +260,7 @@ const $ = id => document.getElementById(id);
 
 function log(message) {
     const time = new Date().toLocaleTimeString();
+
     $("log").textContent +=
         `\n[${time}] ${message}`;
 
@@ -278,6 +283,7 @@ function checkBridge() {
     if (!bridge) {
         $("connectionInfo").textContent =
             "Android SDK bridge unavailable. Open AirLab inside its Android WebView wrapper.";
+
         log("No native Android bridge detected.");
         return false;
     }
@@ -332,12 +338,55 @@ function refreshReader() {
     }
 }
 
-$("pair").addEventListener("click", () => {
+$("pair").addEventListener("click", async () => {
     const bridge = nativeBridge();
 
     if (!bridge) {
-        log("Cannot open reader pairing: Android bridge missing.");
-        alert("Open AirLab inside the Android application.");
+        if (!navigator.bluetooth) {
+            log("Web Bluetooth is unavailable in this browser.");
+            alert("Web Bluetooth is unavailable.");
+            return;
+        }
+
+        try {
+            log("Opening Bluetooth picker. Showing SumUp devices only.");
+
+            const device = await navigator.bluetooth.requestDevice({
+                filters: [
+                    { namePrefix: "SumUp" }
+                ],
+                optionalServices: ["device_information"]
+            });
+
+            $("readerName").textContent =
+                device.name || "SumUp device";
+
+            $("readerType").textContent = "Bluetooth device";
+            log("Selected SumUp device: " + device.name);
+
+            setStatus("Selected, connecting...");
+
+            device.addEventListener(
+                "gattserverdisconnected",
+                () => {
+                    setStatus("Disconnected", "red");
+                    log("Bluetooth device disconnected.");
+                }
+            );
+
+            await device.gatt.connect();
+
+            setStatus("Bluetooth connected", "green");
+            $("connection").textContent = "Generic GATT connection";
+
+            log("Generic Bluetooth GATT connection successful.");
+            log("This is not an official SumUp SDK pairing.");
+
+        } catch (error) {
+            setStatus("Connection failed", "red");
+            log("Bluetooth error: " + error.name + ": " + error.message);
+        }
+
         return;
     }
 
@@ -391,7 +440,7 @@ $("prepare").addEventListener("click", () => {
         }
 
         if (!bridge.isCardReaderConnected()) {
-            log("No paired reader connected. Open reader settings first.");
+            log("No paired reader connected. Opening reader settings.");
             bridge.openCardReaderPage();
             return;
         }
